@@ -174,6 +174,8 @@ pub fn handler<'a, 'b, 'c: 'info, 'info>(
         output_vault_mint: output_pool_mint,
     };
 
+    drop(pool);
+
     cpi::swap_v2(
         CpiContext::new_with_signer(
             ctx.accounts.clmm_program.to_account_info(),

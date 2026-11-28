@@ -5,7 +5,7 @@
  *   1. Admin создаёт vault (initialize_vault)
  *   2. Пользователи A и B создают свои карточки (create_user_card)
  *   3. Повторное создание карточки A падает
- *   4. A вносит 100 токенов → 100 shares, B вносит 50 → 50 shares
+ *   4. A вносит 100 токенов → 99 shares, B вносит 50 → 49.5 shares
  *   5. Депозит без карточки и депозит 0 — ошибки
  */
 
@@ -173,7 +173,7 @@ describe("simple_vault", () => {
     assert.isTrue(failed, "повторная карточка должна быть отклонена");
   });
 
-  it("deposit: A вносит 100 токенов → получает 100 shares", async () => {
+  it("deposit: A вносит 100 токенов → получает 99 shares", async () => {
     // Токен-аккаунты пользователей и стартовые токены
     for (const user of [userA, userB, userC]) {
       const key = user.publicKey.toBase58();
@@ -193,7 +193,7 @@ describe("simple_vault", () => {
     assert.equal(card.shares.toNumber(), 99 * UNIT);
   });
 
-  it("deposit: B вносит 50 токенов → получает 50 shares", async () => {
+  it("deposit: B вносит 50 токенов → получает 49.5 shares", async () => {
     await deposit(userB, 50 * UNIT);
 
     const shares = await getAccount(provider.connection, shareAcc[userB.publicKey.toBase58()]);
@@ -372,5 +372,58 @@ describe("simple_vault", () => {
       vaultBefore.totalShares.sub(vaultAfter.totalShares).toString(),
       String(10 * UNIT)
     );
+  });
+
+  it("three users: deposit, full withdraw, empty vault", async () => {
+    await program.methods
+      .createUserCard()
+      .accounts({
+        vaultState: vaultStatePDA,
+        userCard: cardPda(userC.publicKey),
+        user: userC.publicKey,
+      } as any)
+      .signers([userC])
+      .rpc();
+
+    await deposit(userC, 75 * UNIT);
+
+    for (const user of [userA, userB, userC]) {
+      const key = user.publicKey.toBase58();
+
+      const shares = await getAccount(
+        provider.connection,
+        shareAcc[key]
+      );
+
+      assert.isTrue(shares.amount > BigInt(0));
+
+      await withdraw(user, Number(shares.amount));
+
+      const remaining = await getAccount(
+        provider.connection,
+        shareAcc[key]
+      );
+
+      assert.equal(remaining.amount.toString(), "0");
+
+      const card = await program.account.userCard.fetch(
+        cardPda(user.publicKey)
+      );
+
+      assert.equal(card.shares.toString(), "0");
+    }
+
+    const vault = await program.account.vaultState.fetch(vaultStatePDA);
+    const vaultTokens = await getAccount(
+      provider.connection,
+      vaultTokenAccountPDA
+    );
+
+    assert.equal(vault.totalTokens.toString(), "0");
+    assert.equal(vault.totalShares.toString(), "0");
+    assert.equal(vaultTokens.amount.toString(), "0");
+
+    console.log("All three users withdrew successfully");
+    console.log("Vault balance: 0");
   });
 });
