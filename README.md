@@ -228,7 +228,7 @@ vault-dev/
 - [x] **Комиссия 1% на депозит.** Комиссия переводится на токен-аккаунт администратора, а shares начисляются за вычетом комиссии.
 - [x] **Минимальный депозит — 1 токен.** Депозиты меньше установленного минимума отклоняются.
 - [x] **Admin Pause.** Администратор может приостанавливать и возобновлять депозиты. Обычный пользователь не может изменять статус Vault.
-- [ ] **Тестирование трёх пользователей.** Проверить распределение долей после депозитов трёх разных пользователей.
+- [x] **Тестирование трёх пользователей.** Все три пользователя успешно выполнили депозит и полный вывод. Итоговый баланс Vault и количество shares равны нулю.
 
 
 ### Статус проекта
@@ -241,7 +241,7 @@ vault-dev/
 
 **Неделя 11:** Raydium CLMM Pool — созданы два SPL-токена, настроен пул с начальной ценой 1:1 и комиссией 0.25%. Пул успешно создан в Devnet, адреса сохранены в `devnet-pool.json`.
 
-**Неделя 12:** реализована инструкция Swap CPI через Raydium CLMM; успешный swap в Devnet пока не подтверждён.
+**Неделя 12:** реализована инструкция Swap CPI через Raydium CLMM. В рамках Week 14 симуляция успешно выполнена в Devnet без отправки транзакции.
 
 **Неделя 13:** Open Position, Collect Fees, Close Position и ручной Rebalance успешно выполнены в Devnet.
 
@@ -258,7 +258,7 @@ vault-dev/
 
 **Последняя транзакция деплоя:**
 
-https://explorer.solana.com/tx/4KGFfP6UkhsZKLRkAUp7iRTGGeX2vzYfHqA9KwoS5cosk3knMLmkEj3fTum57MezkQEyYYeSh4rtNBTxGbdSxyVp?cluster=devnet
+https://explorer.solana.com/tx/58wnJLnA7SR1BRX9qYpFCDvzMfBtj5TXw4hK4zo5CdRkSYbMXeXevmoECDbARuDKbMKLCwb661ov8rVS3GzEriLZ?cluster=devnet
 
 **Программа в Solana Explorer:**
 
@@ -284,7 +284,7 @@ https://explorer.solana.com/tx/2M93oQBdfi9hNfYyrqKrNVNvy3gRLvBtCFQdha4uAsXBcFzLp
 
 Программа протестирована в Solana Devnet с помощью Anchor.
 
-**Результат: 12 passing tests.**
+**Актуальный результат (Week 14): 13 passing tests.**
 
 Проверены создание Vault, создание UserCard PDA, депозиты, комиссия, минимальный депозит и управление Admin Pause.
 
@@ -491,7 +491,7 @@ Vault программасын Raydium CLMM пулымен CPI арқылы ба
 - Vault PDA арқылы қол қою механизмі қолданылды.
 - Программа Anchor көмегімен компиляцияланды және Devnet-ке орналастырылды.
 
-**Статус:** Swap CPI коды дайын, бірақ нақты swap транзакциясының сәтті орындалуы әлі расталмаған.
+**Статус:** Swap CPI инструкциясы Devnet желісінде сәтті симуляциядан өтті. Нақты транзакция жіберілген жоқ.
 
 ## Week 13 — Raydium CLMM Position Management
 
@@ -571,3 +571,174 @@ Rebalance қолмен екі транзакция арқылы орындалд
 `69hxXoRzyCtNb36DfXwC8RvdUABR4freaX4x7Da8AK2F`
 
 **Қорытынды:** Week 12–13 аясында Vault пен Raydium CLMM арасындағы CPI интеграциясы жасалды. Swap CPI инструкциясы іске асырылып, программа Devnet-ке орналастырылды. Open Position, Collect Fees CPI, Close Position және қолмен Rebalance операциялары Devnet желісінде сәтті орындалды.
+
+---
+
+## Week 14 — Capstone Build: Liquidity Vault
+
+### Мақсаты
+
+Алдыңғы апталарда жасалған Solana Vault программасын
+веб-интерфейспен байланыстыру және жобаны демонстрацияға дайындау.
+
+### 1. Smart Contract
+
+- 1% депозит комиссиясы.
+- Минималды депозит — 1 тестілік токен.
+- Admin Pause / Unpause.
+- UserCard PDA.
+- Deposit және Withdraw.
+- Raydium CLMM CPI интеграциясы.
+
+### 2. Тестілеу
+
+Үш пайдаланушының депозит және толық Withdraw сценарийі тексерілді.
+
+Нәтиже:
+
+- Барлық пайдаланушылар токендерін қайтарып алды.
+- Vault Total Tokens: 0.
+- Vault Total Shares: 0.
+- Vault token account balance: 0.
+
+**Anchor тестілеу нәтижесі: 13 passing (1m).**
+
+### 3. Swap CPI Simulation
+
+Raydium Swap CPI инструкциясы Devnet желісінде
+сәтті симуляциядан өтті.
+
+- SwapRaydium instruction: Success.
+- Raydium SwapV2 CPI: Success.
+- Compute Units: 71206 / 200000.
+
+Симуляция кезінде нақты транзакция жіберілген жоқ.
+
+### 4. Frontend
+
+React және TypeScript арқылы Liquidity Vault
+веб-интерфейсі жасалды.
+
+Қолданылған технологиялар:
+
+- React
+- TypeScript
+- Vite
+- Solana Web3.js
+- Anchor
+- CSS
+
+### 5. Frontend функционалы
+
+| Компонент | Функционал |
+|---|---|
+| Demo Wallet | Демонстрациялық адрес таңдау |
+| Vault Dashboard | Devnet желісінен Vault деректерін оқу |
+| User Dashboard | Token Balance, Shares, UserCard |
+| Deposit Preview | Комиссия, баланс және минималды депозит тексеру |
+| Withdraw Preview | Shares және қайтарылатын токендерді есептеу |
+| Admin Panel | Admin адресі мен Vault статусын тексеру |
+| Explorer | Vault аккаунтын Solana Explorer арқылы қарау |
+| Responsive UI | Dark theme, мобильді экранға бейімделген дизайн |
+
+### 6. Архитектура
+
+```text
+React Frontend
+      |
+      v
+Solana Web3.js + Anchor IDL
+      |
+      v
+Solana Devnet RPC
+      |
+      v
+Simple Vault Program
+      |
+      +--- VaultState PDA
+      +--- UserCard PDA
+      +--- Vault Token Account
+      +--- Share Mint
+      |
+      +--- SPL Token Program
+      +--- Raydium CLMM Program
+```
+
+Frontend Devnet аккаунттарын оқиды.
+Операцияларды алдын ала есептеу браузерде орындалады.
+
+### 7. Frontend іске қосу
+
+Жоба папкасынан:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Браузерде терминалда көрсетілген localhost адресін ашу керек.
+
+Build тексеру:
+
+```bash
+npm run build
+```
+
+Frontend build сәтті орындалды.
+
+### 8. Devnet Addresses
+
+**Program ID:**
+
+7Az9761LH81iJeA9vkPmjEKB27rimnpKqSZBKEieHcuX
+
+**Vault State:**
+
+At1s27zpe7gYm6zWfqB2jJUV8gC5yfUTt3ZKGvzZQzfK
+
+**Token Mint:**
+
+UtVqq5DZpoGX9USfdR6gFLvTKN5mCbssGH2VRfVDY97
+
+**Raydium CLMM Pool:**
+
+69hxXoRzyCtNb36DfXwC8RvdUABR4freaX4x7Da8AK2F
+
+**Network:** Solana Devnet
+
+### 9. Frontend тестілеу нәтижелері
+
+- Demo Wallet Connect / Disconnect — Passed.
+- Vault Dashboard — Passed.
+- User Dashboard — Passed.
+- Deposit Fee Calculation — Passed.
+- Minimum Deposit Validation — Passed.
+- Insufficient Balance Validation — Passed.
+- Insufficient Shares Validation — Passed.
+- Admin Address Validation — Passed.
+- Vault Status Validation — Passed.
+- Production Build — Passed.
+
+### 10. Жобаның қазіргі шектеулері
+
+- Frontend оқу және демонстрация режимінде жұмыс істейді.
+- Phantom / Solflare интеграциясы жасалмаған.
+- Deposit, Withdraw және Admin батырмалары preview режимінде.
+- UI арқылы транзакцияларға қол қойылмайды.
+- Swap CPI симуляциясы сәтті, бірақ транзакция жіберілмеген.
+- npm audit анықтаған 12 қауіпсіздік мәселесі шешілмеген.
+- Жоба production немесе mainnet қолдануға арналмаған.
+
+Жоба тек оқу мақсатында және тестілік токендермен қолданылады.
+
+### Қорытынды
+
+Week 14 аясында Smart Contract тесттері кеңейтілді,
+Swap CPI симуляциясы сәтті орындалды және React негізіндегі
+Liquidity Vault веб-интерфейсінің прототипі жасалды.
+
+Frontend Solana Devnet желісінен нақты деректерді оқиды,
+пайдаланушы балансын, shares санын және Vault статусын көрсетеді.
+Deposit, Withdraw және Admin операцияларының демонстрациялық
+тексерулері браузерде сәтті орындалды.
