@@ -1,0 +1,154 @@
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 24px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+header {
+  grid-column: 1 / -1;
+  padding: 24px 0;
+}
+
+header h1 {
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  background: linear-gradient(90deg, #a78bfa, #34d399);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+header p {
+  margin-top: 10px;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+section {
+  min-width: 0;
+  background: rgba(17, 24, 39, 0.85);
+  border: 1px solid #293044;
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+section h2 {
+  font-size: 21px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: #f8fafc;
+}
+
+section p {
+  color: #94a3b8;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+
+section a {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+button {
+  background: #7c3aed;
+  color: white;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 11px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 5px 8px 5px 0;
+  transition: background 0.2s, transform 0.2s;
+}
+
+button:hover:not(:disabled) {
+  background: #8b5cf6;
+  transform: translateY(-2px);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+input {
+  width: 100%;
+  padding: 13px 15px;
+  background: #090e1a;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  margin: 10px 0;
+  font-size: 14px;
+}
+
+input::placeholder {
+  color: #64748b;
+}
+
+input:focus {
+  border-color: #a78bfa;
+}
+
+main > section:first-of-type,
+main > section:last-of-type {
+  grid-column: 1 / -1;
+}
+
+.admin-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.admin-actions button {
+  margin: 0;
+  background: #1e293b;
+  border: 1px solid #334155;
+}
+
+.admin-actions button:hover {
+  background: #334155;
+  border-color: #a78bfa;
+}
+
+p[role="status"] {
+  padding: 14px;
+  background: rgba(52, 211, 153, 0.08);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  border-radius: 10px;
+  color: #6ee7b7;
+  margin-top: 18px;
+}
+
+@media (max-width: 768px) {
+  main {
+    grid-template-columns: 1fr;
+    padding: 24px 16px;
+    gap: 16px;
+  }
+
+  header h1 {
+    font-size: 32px;
+  }
+
+  section {
+    padding: 20px;
+  }
+
+  .admin-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+main > section:nth-of-type(4) {
+  grid-column: 1 / -1;
+}

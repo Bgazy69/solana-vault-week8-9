@@ -1,0 +1,143 @@
+import { PublicKey } from '@solana/web3.js'
+import { useState } from 'react'
+import { fetchVault, fetchUserCard, fetchTokenBalance } from './vault'
+import Wallet from './components/Wallet'
+import VaultActions from './components/VaultActions'
+import AdminPanel from './components/AdminPanel'
+import './App.css'
+
+type VaultData = Awaited<ReturnType<typeof fetchVault>>
+
+function App() {
+  const [vault, setVault] = useState<VaultData | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [ownerAddress, setOwnerAddress] = useState('')
+  const [walletAddress, setWalletAddress] = useState('')
+  const [userCard, setUserCard] = useState<Awaited<ReturnType<typeof fetchUserCard>> | null>(null)
+  const [tokenBalance, setTokenBalance] = useState('0')
+  const [userLoading, setUserLoading] = useState(false)
+
+  async function loadVault() {
+    setLoading(true)
+    setError('')
+
+    try {
+      setVault(await fetchVault())
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function loadUser() {
+    setUserLoading(true)
+    setError('')
+    setUserCard(null)
+    setTokenBalance('0')
+
+    try {
+      const owner = new PublicKey(ownerAddress.trim())
+
+      const [card, balance] = await Promise.all([
+        fetchUserCard(owner),
+        fetchTokenBalance(owner),
+      ])
+
+      setUserCard(card)
+      setTokenBalance(balance)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setUserLoading(false)
+    }
+  }
+
+  return (
+    <main>
+      <header>
+        <h1>Liquidity Vault</h1>
+        <p>Solana Devnet · Test Environment</p>
+      </header>
+
+      <Wallet
+        address={walletAddress}
+        onConnect={(address) => {
+          setWalletAddress(address)
+          setOwnerAddress(address)
+          setUserCard(null)
+          setTokenBalance('0')
+        }}
+        onDisconnect={() => {
+          setWalletAddress('')
+          setOwnerAddress('')
+          setUserCard(null)
+          setTokenBalance('0')
+        }}
+      />
+
+      <section>
+        <h2>Vault Dashboard</h2>
+
+        <button onClick={loadVault} disabled={loading}>
+          {loading ? 'Loading...' : 'Refresh Vault'}
+        </button>
+
+        {error && <p>{error}</p>}
+
+        {vault && (
+          <div>
+            <p>Status: {vault.paused ? 'Paused' : 'Active'}</p>
+            <p>Total Tokens: {Number(vault.totalTokens) / 1000000}</p>
+            <p>Total Shares: {Number(vault.totalShares) / 1000000}</p>
+            <p>Vault: {vault.address}</p>
+            <p>Admin: {vault.admin}</p>
+
+            <a
+              href={`https://explorer.solana.com/address/${vault.address}?cluster=devnet`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              View on Solana Explorer
+            </a>
+          </div>
+        )}
+      </section>
+      <section>
+        <h2>User Dashboard</h2>
+
+        <input
+          value={ownerAddress}
+          onChange={(e) => {
+            setOwnerAddress(e.target.value)
+            setUserCard(null)
+            setTokenBalance('0')
+          }}
+          placeholder="Enter Devnet public address"
+          disabled={userLoading}
+        />
+
+        <button
+          onClick={loadUser}
+          disabled={userLoading || !ownerAddress.trim()}
+        >
+          {userLoading ? 'Loading...' : 'Load User'}
+        </button>
+
+        {userCard && (
+          <div>
+            <p>MyToken Balance: {Number(tokenBalance) / 1000000}</p>
+            <p>My Shares: {Number(userCard.shares) / 1000000}</p>
+            <p>Total Deposited: {Number(userCard.deposited) / 1000000}</p>
+            <p>UserCard: {userCard.exists ? 'Created' : 'Not created'}</p>
+          </div>
+        )}
+      </section>
+      <VaultActions />
+      <AdminPanel />
+    </main>
+  )
+}
+
+export default App
