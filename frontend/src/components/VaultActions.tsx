@@ -1,33 +1,103 @@
 import { useState } from 'react'
 
-export default function VaultActions() {
+type VaultProps = {
+  vault: {
+    totalTokens: string
+    totalShares: string
+    paused: boolean
+  } | null
+  userCard: {
+    exists: boolean
+    shares: string
+  } | null
+  tokenBalance: string
+}
+
+export default function VaultActions({
+  vault,
+  userCard,
+  tokenBalance,
+}: VaultProps) {
   const [amount, setAmount] = useState('')
   const [status, setStatus] = useState('')
 
-  const value = Number(amount)
-  const valid = Number.isFinite(value) && value > 0
-  const fee = valid ? value * 0.01 : 0
+  const valid = /^\d+(\.\d{1,6})?$/.test(amount)
+  const [whole, fraction = ''] = amount.split('.')
+  const unit = BigInt(1000000)
+
+  const raw = valid
+    ? BigInt(whole) * unit +
+      BigInt(fraction.padEnd(6, '0'))
+    : BigInt(0)
+
+  const fee = raw / BigInt(100)
+  const net = raw - fee
+
+  const totalTokens = BigInt(vault?.totalTokens ?? '0')
+  const totalShares = BigInt(vault?.totalShares ?? '0')
+
+  const withdrawal = totalShares > BigInt(0)
+    ? raw * totalTokens / totalShares
+    : BigInt(0)
+
+  function format(value: bigint) {
+    return `${value / unit}.${String(value % unit).padStart(6, '0')}`
+  }
 
   function simulate(action: 'Deposit' | 'Withdraw') {
-    if (!valid) {
+    if (!valid || raw <= BigInt(0)) {
       setStatus('Enter a valid amount')
       return
     }
 
-    if (action === 'Deposit' && value < 1) {
-      setStatus('Minimum deposit is 1 test token')
+    if (!vault || !userCard) {
+      setStatus('Load Vault and User Dashboard first')
       return
     }
 
-    setStatus(
-      `${action} preview completed. No transaction submitted.`
-    )
+    if (vault.paused) {
+      setStatus('Vault is paused')
+      return
+    }
+
+    if (!userCard.exists) {
+      setStatus('UserCard is not created')
+      return
+    }
+
+    if (action === 'Deposit') {
+      if (raw < unit) {
+        setStatus('Minimum deposit is 1 test token')
+        return
+      }
+
+      if (raw > BigInt(tokenBalance)) {
+        setStatus('Insufficient test token balance')
+        return
+      }
+
+      setStatus(
+        `Deposit preview: ${format(net)} test tokens after fee. No transaction submitted.`
+      )
+    } else {
+      if (raw > BigInt(userCard.shares) || raw > totalShares) {
+        setStatus('Insufficient shares')
+        return
+      }
+
+      setStatus(
+        `Withdraw preview: ${format(withdrawal)} test tokens. No transaction submitted.`
+      )
+    }
   }
 
   return (
     <section>
       <h2>Vault Actions</h2>
       <p>Devnet · Local preview mode</p>
+
+      <p>Available test tokens: {format(BigInt(tokenBalance))}</p>
+      <p>Available shares: {format(BigInt(userCard?.shares ?? '0'))}</p>
 
       <input
         type="number"
@@ -38,11 +108,12 @@ export default function VaultActions() {
           setAmount(e.target.value)
           setStatus('')
         }}
-        placeholder="Amount"
+        placeholder="Token amount or shares"
       />
 
-      <p>Deposit fee (1%): {fee.toFixed(6)}</p>
-      <p>Net deposit: {valid ? (value - fee).toFixed(6) : '0'}</p>
+      <p>Deposit fee (1%): {format(fee)}</p>
+      <p>Net deposit: {format(net)}</p>
+      <p>Estimated withdrawal: {format(withdrawal)}</p>
 
       <button onClick={() => simulate('Deposit')}>
         Preview Deposit
