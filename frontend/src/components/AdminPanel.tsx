@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { simulatePause } from '../simulation'
+import { simulatePause, checkPoolAccount } from '../simulation'
+import poolConfig from '../devnet-pool.json'
 
 type AdminProps = {
   vault: {
@@ -82,13 +83,24 @@ export default function AdminPanel({
     }
 
     setStatus(
-      `${action}: educational preview only. No transaction submitted.`
+      `${action}: educational preview only (execution not implemented). No transaction submitted.`
     )
   }
 
   return (
     <section>
       <h2>Admin Panel</h2>
+      <p>Network: {poolConfig.cluster}</p>
+
+<p>Raydium Pool: {poolConfig.poolId}</p>
+
+<a
+  href={`https://explorer.solana.com/address/${poolConfig.poolId}?cluster=devnet`}
+  target="_blank"
+  rel="noreferrer"
+>
+  View Pool on Solana Explorer
+</a>
       <p>Devnet · Simulation and preview mode</p>
 
       <p>
@@ -112,7 +124,35 @@ export default function AdminPanel({
           </button>
         ))}
       </div>
+      <button
+  disabled={loading}
+  onClick={async () => {
+    setLoading(true)
+    setStatus('Checking Devnet Pool...')
 
+    try {
+      const result = await checkPoolAccount(poolConfig.poolId)
+
+      const valid =
+        result.owner === poolConfig.clmmProgram &&
+        !result.executable
+
+      setStatus(
+        valid
+          ? `Pool verified. Account size: ${result.dataSize} bytes.`
+          : 'Pool account validation failed'
+      )
+    } catch (error) {
+      setStatus(
+        error instanceof Error ? error.message : String(error)
+      )
+    } finally {
+      setLoading(false)
+    }
+  }}
+>
+  Verify Devnet Pool
+</button>
       {status && <p role="status">{status}</p>}
     </section>
   )

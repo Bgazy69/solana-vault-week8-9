@@ -722,6 +722,9 @@ UtVqq5DZpoGX9USfdR6gFLvTKN5mCbssGH2VRfVDY97
 - Pause Vault Devnet Simulation — Passed (2298 CU).
 - Local Deposit + Withdraw Test — Passed.
 - Local Remaining Vault Balance — 0.
+- Raydium Pool Account Verification — Passed.
+- Pool Account Size — 1544 bytes.
+- Pool Program Owner Validation — Passed.
 - Production Build — Passed.
 
 ### 10. Жобаның қазіргі шектеулері

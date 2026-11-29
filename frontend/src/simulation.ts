@@ -261,3 +261,19 @@ export function testDepositWithdraw() {
     remainingShares: totalShares.toString(),
   }
 }
+export async function checkPoolAccount(poolAddress: string) {
+  const address = new PublicKey(poolAddress)
+
+  const account = await connection.getAccountInfo(address)
+
+  if (!account) {
+    throw new Error('Pool account not found on Devnet')
+  }
+
+  return {
+    address: address.toBase58(),
+    owner: account.owner.toBase58(),
+    dataSize: account.data.length,
+    executable: account.executable,
+  }
+}
