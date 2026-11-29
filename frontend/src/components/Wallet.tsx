@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { PublicKey } from '@solana/web3.js'
+
 type WalletProps = {
   address: string
   onConnect: (address: string) => void
@@ -9,13 +12,27 @@ export default function Wallet({
   onConnect,
   onDisconnect,
 }: WalletProps) {
+  const [customAddress, setCustomAddress] = useState('')
+  const [error, setError] = useState('')
+
   const demoAddress =
     'H3AQzSS9TFv729ayZufwCy2cHEq8N2baKgayZftR2uH1'
+
+  function selectAddress(value: string) {
+    try {
+      const publicKey = new PublicKey(value.trim())
+      setError('')
+      onConnect(publicKey.toBase58())
+    } catch {
+      setError('Invalid Solana public address')
+    }
+  }
 
   return (
     <section>
       <h2>Demo Wallet</h2>
-      <p>Devnet · Read-only mode</p>
+      <p>Devnet · Public address selection</p>
+      <p>No signing or transactions</p>
 
       {address ? (
         <div>
@@ -25,9 +42,29 @@ export default function Wallet({
           </button>
         </div>
       ) : (
-        <button onClick={() => onConnect(demoAddress)}>
-          Connect Demo Wallet
-        </button>
+        <div>
+          <button onClick={() => selectAddress(demoAddress)}>
+            Select Demo Admin
+          </button>
+
+          <input
+            value={customAddress}
+            onChange={(e) => {
+              setCustomAddress(e.target.value)
+              setError('')
+            }}
+            placeholder="Enter Devnet public address"
+          />
+
+          <button
+            disabled={!customAddress.trim()}
+            onClick={() => selectAddress(customAddress)}
+          >
+            Select Demo User
+          </button>
+
+          {error && <p role="alert">{error}</p>}
+        </div>
       )}
     </section>
   )

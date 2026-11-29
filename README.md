@@ -710,6 +710,9 @@ UtVqq5DZpoGX9USfdR6gFLvTKN5mCbssGH2VRfVDY97
 ### 9. Frontend тестілеу нәтижелері
 
 - Demo Wallet Connect / Disconnect — Passed.
+- Demo Admin Role — Passed.
+- Demo User Role — Passed.
+- Admin UI Access Restriction — Passed.
 - Vault Dashboard — Passed.
 - User Dashboard — Passed.
 - Deposit Fee Calculation — Passed.
