@@ -17,7 +17,9 @@ export default function Wallet({
   const [error, setError] = useState('')
 
   const demoAddress =
-    'H3AQzSS9TFv729ayZufwCy2cHEq8N2baKgayZftR2uH1'
+    NETWORK === 'localnet'
+      ? '4xxRHAC39XAxxJP1C1YwckYBjtHzEzwvjdEnu6yY2ECb'
+      : 'H3AQzSS9TFv729ayZufwCy2cHEq8N2baKgayZftR2uH1'
 
   function selectAddress(value: string) {
     try {
