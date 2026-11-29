@@ -1,5 +1,5 @@
 import { PublicKey } from '@solana/web3.js'
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { fetchVault, fetchUserCard, fetchTokenBalance } from './vault'
 import Wallet from './components/Wallet'
 import VaultActions from './components/VaultActions'
@@ -17,6 +17,7 @@ function App() {
   const [userCard, setUserCard] = useState<Awaited<ReturnType<typeof fetchUserCard>> | null>(null)
   const [tokenBalance, setTokenBalance] = useState('0')
   const [userLoading, setUserLoading] = useState(false)
+  const userRequestId = useRef(0)
 
   async function loadVault() {
     setLoading(true)
@@ -32,27 +33,35 @@ function App() {
   }
 
   async function loadUser() {
-    setUserLoading(true)
-    setError('')
-    setUserCard(null)
-    setTokenBalance('0')
+  const requestId = ++userRequestId.current
 
-    try {
-      const owner = new PublicKey(ownerAddress.trim())
+  setUserLoading(true)
+  setError('')
+  setUserCard(null)
+  setTokenBalance('0')
 
-      const [card, balance] = await Promise.all([
-        fetchUserCard(owner),
-        fetchTokenBalance(owner),
-      ])
+  try {
+    const owner = new PublicKey(ownerAddress.trim())
 
-      setUserCard(card)
-      setTokenBalance(balance)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-    } finally {
+    const [card, balance] = await Promise.all([
+      fetchUserCard(owner),
+      fetchTokenBalance(owner),
+    ])
+
+    if (requestId !== userRequestId.current) return
+
+    setUserCard(card)
+    setTokenBalance(balance)
+  } catch (err) {
+    if (requestId !== userRequestId.current) return
+
+    setError(err instanceof Error ? err.message : String(err))
+  } finally {
+    if (requestId === userRequestId.current) {
       setUserLoading(false)
     }
   }
+}
 
   return (
     <main>
@@ -64,12 +73,18 @@ function App() {
       <Wallet
         address={walletAddress}
         onConnect={(address) => {
+          userRequestId.current += 1
+          setUserLoading(false)
+          setError('')
           setWalletAddress(address)
           setOwnerAddress(address)
           setUserCard(null)
           setTokenBalance('0')
         }}
         onDisconnect={() => {
+          userRequestId.current += 1
+          setUserLoading(false)
+          setError('')
           setWalletAddress('')
           setOwnerAddress('')
           setUserCard(null)
