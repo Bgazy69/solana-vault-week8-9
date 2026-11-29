@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { simulatePause } from '../simulation'
 
 type AdminProps = {
   vault: {
@@ -13,6 +14,7 @@ export default function AdminPanel({
   walletAddress,
 }: AdminProps) {
   const [status, setStatus] = useState('')
+  const [loading, setLoading] = useState(false)
 
   const isAdmin = Boolean(
     vault && walletAddress && vault.admin === walletAddress
@@ -27,7 +29,7 @@ export default function AdminPanel({
     'Unpause Vault',
   ]
 
-  function preview(action: string) {
+  async function preview(action: string) {
     if (!vault) {
       setStatus('Load Vault Dashboard first')
       return
@@ -53,6 +55,32 @@ export default function AdminPanel({
       return
     }
 
+    if (action === 'Pause Vault' || action === 'Unpause Vault') {
+      setLoading(true)
+      setStatus('Simulating on Devnet...')
+
+      try {
+        const result = await simulatePause(
+          walletAddress,
+          action === 'Pause Vault'
+        )
+
+        setStatus(
+          result.success
+            ? `Simulation successful. Compute Units: ${result.unitsConsumed}. No transaction submitted.`
+            : `Simulation failed: ${JSON.stringify(result.error)}`
+        )
+      } catch (error) {
+        setStatus(
+          error instanceof Error ? error.message : String(error)
+        )
+      } finally {
+        setLoading(false)
+      }
+
+      return
+    }
+
     setStatus(
       `${action}: educational preview only. No transaction submitted.`
     )
@@ -61,7 +89,7 @@ export default function AdminPanel({
   return (
     <section>
       <h2>Admin Panel</h2>
-      <p>Devnet · Educational preview mode</p>
+      <p>Devnet · Simulation and preview mode</p>
 
       <p>
         Admin access: {isAdmin ? 'Demo authorized' : 'Not authorized'}
@@ -78,6 +106,7 @@ export default function AdminPanel({
           <button
             key={action}
             onClick={() => preview(action)}
+            disabled={loading}
           >
             {action}
           </button>

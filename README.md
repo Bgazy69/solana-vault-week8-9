@@ -665,7 +665,7 @@ Simple Vault Program
 ```
 
 Frontend Devnet аккаунттарын оқиды.
-Операцияларды алдын ала есептеу браузерде орындалады.
+Операцияларды алдын ала есептеу браузерде орындалады. Deposit және Pause операциялары Devnet RPC арқылы симуляцияланады.
 
 ### 7. Frontend іске қосу
 
@@ -718,16 +718,23 @@ UtVqq5DZpoGX9USfdR6gFLvTKN5mCbssGH2VRfVDY97
 - Insufficient Shares Validation — Passed.
 - Admin Address Validation — Passed.
 - Vault Status Validation — Passed.
+- Deposit Devnet Simulation — Passed (21807 CU).
+- Pause Vault Devnet Simulation — Passed (2298 CU).
+- Local Deposit + Withdraw Test — Passed.
+- Local Remaining Vault Balance — 0.
 - Production Build — Passed.
 
 ### 10. Жобаның қазіргі шектеулері
 
 - Frontend оқу және демонстрация режимінде жұмыс істейді.
 - Phantom / Solflare интеграциясы жасалмаған.
-- Deposit, Withdraw және Admin батырмалары preview режимінде.
+- Deposit және Pause операциялары Devnet симуляциясын қолданады.
+- Withdraw үшін жергілікті есептеу тесті сәтті өтті.
+- Withdraw Devnet симуляциясы әлі тексерілмеген.
+- Swap, Open Position, Close Position және Collect Fees UI батырмалары preview режимінде.
 - UI арқылы транзакцияларға қол қойылмайды.
 - Swap CPI симуляциясы сәтті, бірақ транзакция жіберілмеген.
-- npm audit анықтаған 12 қауіпсіздік мәселесі шешілмеген.
+- npm audit анықтаған 7 қауіпсіздік мәселесі шешілмеген (5 moderate, 2 high).
 - Жоба production немесе mainnet қолдануға арналмаған.
 
 Жоба тек оқу мақсатында және тестілік токендермен қолданылады.

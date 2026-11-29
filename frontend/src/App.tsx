@@ -134,7 +134,13 @@ function App() {
           </div>
         )}
       </section>
-      <VaultActions vault={vault} userCard={userCard} tokenBalance={tokenBalance} />
+      <VaultActions
+        vault={vault}
+        userCard={userCard}
+        tokenBalance={tokenBalance}
+        ownerAddress={ownerAddress}
+        adminAddress={vault?.admin ?? ''}
+      />
       <AdminPanel vault={vault} walletAddress={walletAddress} />
     </main>
   )

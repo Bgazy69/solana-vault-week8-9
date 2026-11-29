@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { simulateVaultAction, testDepositWithdraw } from '../simulation'
 
 type VaultProps = {
   vault: {
@@ -11,12 +12,16 @@ type VaultProps = {
     shares: string
   } | null
   tokenBalance: string
+  ownerAddress: string
+  adminAddress: string
 }
 
 export default function VaultActions({
   vault,
   userCard,
   tokenBalance,
+  ownerAddress,
+  adminAddress,
 }: VaultProps) {
   const [amount, setAmount] = useState('')
   const [status, setStatus] = useState('')
@@ -44,57 +49,87 @@ export default function VaultActions({
     return `${value / unit}.${String(value % unit).padStart(6, '0')}`
   }
 
-  function simulate(action: 'Deposit' | 'Withdraw') {
-    if (!valid || raw <= BigInt(0)) {
-      setStatus('Enter a valid amount')
+  async function simulate(action: 'Deposit' | 'Withdraw') {
+  if (!valid || raw <= BigInt(0)) {
+    setStatus('Enter a valid amount')
+    return
+  }
+
+  if (!vault || !userCard) {
+    setStatus('Load Vault and User Dashboard first')
+    return
+  }
+
+  if (!ownerAddress || !adminAddress) {
+    setStatus('Connect wallet and load user data first')
+    return
+  }
+
+  if (vault.paused) {
+    setStatus('Vault is paused')
+    return
+  }
+
+  if (!userCard.exists) {
+    setStatus('UserCard is not created')
+    return
+  }
+
+  if (action === 'Deposit') {
+    if (raw < unit) {
+      setStatus('Minimum deposit is 1 test token')
       return
     }
 
-    if (!vault || !userCard) {
-      setStatus('Load Vault and User Dashboard first')
+    if (raw > BigInt(tokenBalance)) {
+      setStatus('Insufficient test token balance')
       return
     }
-
-    if (vault.paused) {
-      setStatus('Vault is paused')
+  } else {
+    if (raw > BigInt(userCard.shares) || raw > totalShares) {
+      setStatus('Insufficient shares')
       return
-    }
-
-    if (!userCard.exists) {
-      setStatus('UserCard is not created')
-      return
-    }
-
-    if (action === 'Deposit') {
-      if (raw < unit) {
-        setStatus('Minimum deposit is 1 test token')
-        return
-      }
-
-      if (raw > BigInt(tokenBalance)) {
-        setStatus('Insufficient test token balance')
-        return
-      }
-
-      setStatus(
-        `Deposit preview: ${format(net)} test tokens after fee. No transaction submitted.`
-      )
-    } else {
-      if (raw > BigInt(userCard.shares) || raw > totalShares) {
-        setStatus('Insufficient shares')
-        return
-      }
-
-      setStatus(
-        `Withdraw preview: ${format(withdrawal)} test tokens. No transaction submitted.`
-      )
     }
   }
+
+  setStatus(`Simulating ${action} on Devnet...`)
+
+  try {
+    const result = await simulateVaultAction(
+      action,
+      ownerAddress,
+      adminAddress,
+      raw
+    )
+
+    if (!result.success) {
+      setStatus(
+        `Simulation failed: ${JSON.stringify(result.error)}`
+      )
+      console.error('Simulation logs:', result.logs)
+      return
+    }
+
+    const estimate = action === 'Deposit'
+      ? `Net deposit: ${format(net)}`
+      : `Estimated withdrawal: ${format(withdrawal)}`
+
+    setStatus(
+      `${action} simulation successful! ${estimate}. Compute Units: ${result.unitsConsumed}. No transaction submitted.`
+    )
+  } catch (error) {
+    setStatus(
+      error instanceof Error ? error.message : String(error)
+    )
+  }
+}
+
+    
 
   return (
     <section>
       <h2>Vault Actions</h2>
-      <p>Devnet · Local preview mode</p>
+      <p>Devnet · Simulation mode</p>
 
       <p>Available test tokens: {format(BigInt(tokenBalance))}</p>
       <p>Available shares: {format(BigInt(userCard?.shares ?? '0'))}</p>
@@ -116,12 +151,23 @@ export default function VaultActions({
       <p>Estimated withdrawal: {format(withdrawal)}</p>
 
       <button onClick={() => simulate('Deposit')}>
-        Preview Deposit
+        Simulate Deposit
       </button>
 
       <button onClick={() => simulate('Withdraw')}>
-        Preview Withdraw
+        Simulate Withdraw
       </button>
+      <button onClick={() => {
+  const result = testDepositWithdraw()
+
+  setStatus(
+    result.success
+      ? 'Local Deposit + Withdraw test passed. Remaining vault balance: 0'
+      : 'Local test failed'
+  )
+}}>
+  Test Deposit + Withdraw
+</button>
 
       {status && <p role="status">{status}</p>}
     </section>
