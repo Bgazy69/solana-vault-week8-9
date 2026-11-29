@@ -9,7 +9,7 @@ skip-lint = false
 simple_vault = "7Az9761LH81iJeA9vkPmjEKB27rimnpKqSZBKEieHcuX"
 
 [programs.localnet]
-simple_vault = "EbojNUfh9Jk6dyZaaQAJWofbdnkvdxfQbeAPq6iWoHAu"
+simple_vault = "7Az9761LH81iJeA9vkPmjEKB27rimnpKqSZBKEieHcuX"
 
 [registry]
 url = "https://api.apr.dev"

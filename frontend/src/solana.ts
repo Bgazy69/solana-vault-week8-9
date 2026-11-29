@@ -1,7 +1,14 @@
 import { Connection, PublicKey, clusterApiUrl } from '@solana/web3.js'
 
+export const NETWORK =
+  import.meta.env.VITE_SOLANA_NETWORK === 'localnet'
+    ? 'localnet'
+    : 'devnet'
+
 export const connection = new Connection(
-  clusterApiUrl('devnet'),
+  NETWORK === 'localnet'
+    ? 'http://127.0.0.1:8899'
+    : clusterApiUrl('devnet'),
   'confirmed'
 )
 
@@ -10,6 +17,7 @@ export const PROGRAM_ID = new PublicKey(
 )
 
 export const TOKEN_MINT = new PublicKey(
+  import.meta.env.VITE_TOKEN_MINT ||
   'UtVqq5DZpoGX9USfdR6gFLvTKN5mCbssGH2VRfVDY97'
 )
 

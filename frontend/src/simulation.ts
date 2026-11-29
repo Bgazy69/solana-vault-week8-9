@@ -69,7 +69,8 @@ async function buildVaultInstruction(
   action: 'Deposit' | 'Withdraw',
   ownerAddress: string,
   adminAddress: string,
-  amount: bigint
+  amount: bigint,
+  pendingShares = false
 ) {
   
   const owner = new PublicKey(ownerAddress)
@@ -139,7 +140,7 @@ async function buildVaultInstruction(
   const userShareAccount = await findTokenAccount(
     owner,
     shareMint,
-    action === 'Withdraw' ? amount : BigInt(0)
+    action === 'Withdraw' && !(pendingShares && connection.rpcEndpoint === 'http://127.0.0.1:8899') ? amount : BigInt(0)
   )
 
   const keys = [
@@ -275,5 +276,55 @@ export async function checkPoolAccount(poolAddress: string) {
     owner: account.owner.toBase58(),
     dataSize: account.data.length,
     executable: account.executable,
+  }
+}
+export async function simulateLocalRoundTrip(
+  ownerAddress: string,
+  adminAddress: string
+) {
+  if (connection.rpcEndpoint !== 'http://127.0.0.1:8899') {
+    throw new Error('Localnet only')
+  }
+
+  const amount = BigInt(100000000)
+  const shares = BigInt(99000000)
+
+  const deposit = await buildVaultInstruction(
+    'Deposit',
+    ownerAddress,
+    adminAddress,
+    amount
+  )
+
+  const withdraw = await buildVaultInstruction(
+    'Withdraw',
+    ownerAddress,
+    adminAddress,
+    shares,
+    true
+  )
+
+  const { blockhash } =
+    await connection.getLatestBlockhash()
+
+  const message = new TransactionMessage({
+    payerKey: new PublicKey(ownerAddress),
+    recentBlockhash: blockhash,
+    instructions: [deposit, withdraw],
+  }).compileToV0Message()
+
+  const result = await connection.simulateTransaction(
+    new VersionedTransaction(message),
+    {
+      sigVerify: false,
+      replaceRecentBlockhash: true,
+    }
+  )
+
+  return {
+    success: result.value.err === null,
+    error: result.value.err,
+    logs: result.value.logs ?? [],
+    unitsConsumed: result.value.unitsConsumed ?? 0,
   }
 }

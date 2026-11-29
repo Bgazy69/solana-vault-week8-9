@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { simulateVaultAction, testDepositWithdraw } from '../simulation'
+import { NETWORK } from '../solana'
+import { simulateVaultAction, simulateLocalRoundTrip } from '../simulation'
 
 type VaultProps = {
   vault: {
@@ -92,7 +93,7 @@ export default function VaultActions({
     }
   }
 
-  setStatus(`Simulating ${action} on Devnet...`)
+  setStatus(`Simulating ${action} on ${NETWORK}...`)
 
   try {
     const result = await simulateVaultAction(
@@ -129,7 +130,7 @@ export default function VaultActions({
   return (
     <section>
       <h2>Vault Actions</h2>
-      <p>Devnet · Simulation mode</p>
+      <p>{NETWORK} · Simulation mode</p>
 
       <p>Available test tokens: {format(BigInt(tokenBalance))}</p>
       <p>Available shares: {format(BigInt(userCard?.shares ?? '0'))}</p>
@@ -157,17 +158,43 @@ export default function VaultActions({
       <button onClick={() => simulate('Withdraw')}>
         Simulate Withdraw
       </button>
-      <button onClick={() => {
-  const result = testDepositWithdraw()
+      <button
+        disabled={NETWORK !== 'localnet'}
+        onClick={async () => {
+          if (!vault || !userCard?.exists || !ownerAddress || !adminAddress) {
+            setStatus('Load Vault and User Dashboard first')
+            return
+          }
 
-  setStatus(
-    result.success
-      ? 'Local Deposit + Withdraw test passed. Remaining vault balance: 0'
-      : 'Local test failed'
-  )
-}}>
-  Test Deposit + Withdraw
-</button>
+          if (vault.paused || totalTokens !== BigInt(0) || totalShares !== BigInt(0)) {
+            setStatus('An active empty test vault is required')
+            return
+          }
+
+          setStatus('Running Localnet simulation...')
+
+          try {
+            const result = await simulateLocalRoundTrip(
+              ownerAddress,
+              adminAddress
+            )
+
+            setStatus(
+              result.success
+                ? `Deposit + Withdraw simulation passed. Compute Units: ${result.unitsConsumed}. No transaction submitted.`
+                : `Simulation failed: ${JSON.stringify(result.error)}`
+            )
+
+            console.log(result.logs)
+          } catch (error) {
+            setStatus(
+              error instanceof Error ? error.message : String(error)
+            )
+          }
+        }}
+      >
+        Simulate Deposit + Withdraw (Localnet)
+      </button>
 
       {status && <p role="status">{status}</p>}
     </section>

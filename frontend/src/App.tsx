@@ -1,3 +1,4 @@
+import { NETWORK } from './solana'
 import { PublicKey } from '@solana/web3.js'
 import { useState, useRef } from 'react'
 import { fetchVault, fetchUserCard, fetchTokenBalance } from './vault'
@@ -67,7 +68,7 @@ function App() {
     <main>
       <header>
         <h1>Liquidity Vault</h1>
-        <p>Solana Devnet · Test Environment</p>
+        <p>Solana {NETWORK} · Test Environment</p>
       </header>
 
       <Wallet
@@ -109,13 +110,13 @@ function App() {
             <p>Vault: {vault.address}</p>
             <p>Admin: {vault.admin}</p>
 
-            <a
+            {NETWORK === 'devnet' && (<a
               href={`https://explorer.solana.com/address/${vault.address}?cluster=devnet`}
               target="_blank"
               rel="noreferrer"
             >
               View on Solana Explorer
-            </a>
+            </a>)}
           </div>
         )}
       </section>
@@ -129,7 +130,7 @@ function App() {
             setUserCard(null)
             setTokenBalance('0')
           }}
-          placeholder="Enter Devnet public address"
+          placeholder={`Enter ${NETWORK} public address`}
           disabled={userLoading}
         />
 

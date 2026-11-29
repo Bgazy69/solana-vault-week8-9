@@ -755,3 +755,44 @@ Frontend Solana Devnet желісінен нақты деректерді оқи
 пайдаланушы балансын, shares санын және Vault статусын көрсетеді.
 Deposit, Withdraw және Admin операцияларының демонстрациялық
 тексерулері браузерде сәтті орындалды.
+
+## Week 14 — Localnet Integration Tests
+
+### Test results
+
+- Smart Contract: 13 passing tests on Localnet.
+- Frontend Deposit simulation: successful.
+- Combined Deposit + Withdraw simulation: successful.
+- Compute Units: 63,434.
+- Vault total tokens after simulation: 0.
+- Vault total shares after simulation: 0.
+- Admin mock Swap: passed.
+- Admin mock Open Position: passed.
+- Admin mock Collect Fees: passed.
+- Admin mock Close Position: passed.
+- Frontend production build: successful.
+- Devnet and Localnet network labels updated.
+
+### Localnet configuration
+
+Create frontend/.env.localnet with:
+
+VITE_SOLANA_NETWORK=localnet
+VITE_TOKEN_MINT=<local-test-token-mint>
+
+Run the frontend:
+
+    cd frontend
+    npm run dev -- --mode localnet --port 5174
+
+A running local validator and initialized test vault are required.
+
+### Limitations
+
+- Frontend uses unsigned transaction simulations.
+- Admin mock operations use local React state.
+- Phantom/Solflare integration is not implemented.
+- Actual Raydium frontend integration is not implemented.
+- Standalone Devnet Withdraw simulation remains unverified.
+- No real funds are used.
+

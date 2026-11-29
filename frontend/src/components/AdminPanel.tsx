@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { NETWORK } from '../solana'
 import { simulatePause, checkPoolAccount } from '../simulation'
 import poolConfig from '../devnet-pool.json'
 
@@ -16,6 +17,9 @@ export default function AdminPanel({
 }: AdminProps) {
   const [status, setStatus] = useState('')
   const [loading, setLoading] = useState(false)
+  const [positionOpen, setPositionOpen] = useState(false)
+  const [swapCount, setSwapCount] = useState(0)
+  const [collectionCount, setCollectionCount] = useState(0)
 
   const isAdmin = Boolean(
     vault && walletAddress && vault.admin === walletAddress
@@ -58,7 +62,7 @@ export default function AdminPanel({
 
     if (action === 'Pause Vault' || action === 'Unpause Vault') {
       setLoading(true)
-      setStatus('Simulating on Devnet...')
+      setStatus(`Simulating on ${NETWORK}...`)
 
       try {
         const result = await simulatePause(
@@ -82,33 +86,76 @@ export default function AdminPanel({
       return
     }
 
-    const demoResults: Record<string, string> = {
-      'Swap': 'Demo: Token A to Token B conversion preview.',
-      'Open Position': 'Demo: Liquidity position opening preview.',
-      'Close Position': 'Demo: Liquidity position closing preview.',
-      'Collect Fees': 'Demo: Position fee collection preview.',
+    if (NETWORK !== 'localnet') {
+      setStatus('Interactive demo is available on Localnet only')
+      return
     }
 
-    setStatus(
-      `${demoResults[action] ?? 'Unknown action'} Local demo only. No transaction submitted.`
-    )
+    if (vault.paused) {
+      setStatus('Vault is paused')
+      return
+    }
+
+    switch (action) {
+      case 'Swap':
+        setSwapCount(value => value + 1)
+        setStatus('Mock swap event completed')
+        break
+
+      case 'Open Position':
+        if (positionOpen) {
+          setStatus('Demo position is already open')
+          return
+        }
+        setPositionOpen(true)
+        setStatus('Demo position opened')
+        break
+
+      case 'Collect Fees':
+        if (!positionOpen) {
+          setStatus('Open a demo position first')
+          return
+        }
+        setCollectionCount(value => value + 1)
+        setStatus('Mock fee collection event completed')
+        break
+
+      case 'Close Position':
+        if (!positionOpen) {
+          setStatus('No open demo position')
+          return
+        }
+        setPositionOpen(false)
+        setStatus('Demo position closed')
+        break
+    }
   }
 
   return (
     <section>
       <h2>Admin Panel</h2>
-      <p>Network: {poolConfig.cluster}</p>
+      <p>Network: {NETWORK}</p>
 
 <p>Raydium Pool: {poolConfig.poolId}</p>
 
-<a
+{NETWORK === 'devnet' && (<a
   href={`https://explorer.solana.com/address/${poolConfig.poolId}?cluster=devnet`}
   target="_blank"
   rel="noreferrer"
 >
   View Pool on Solana Explorer
-</a>
-      <p>Devnet · Simulation and preview mode</p>
+</a>)}
+      <p>{NETWORK} · Simulation mode</p>
+
+      {NETWORK === 'localnet' && (
+        <div>
+          <h3>Local Admin Demo</h3>
+          <p>Mock model — no blockchain execution</p>
+          <p>Position: {positionOpen ? 'Open' : 'Closed'}</p>
+          <p>Swap events: {swapCount}</p>
+          <p>Fee collection events: {collectionCount}</p>
+        </div>
+      )}
 
       <p>
         Admin access: {isAdmin ? 'Demo authorized' : 'Not authorized'}
@@ -132,7 +179,7 @@ export default function AdminPanel({
         ))}
       </div>
       <button
-  disabled={loading}
+  disabled={loading || NETWORK !== 'devnet'}
   onClick={async () => {
     setLoading(true)
     setStatus('Checking Devnet Pool...')

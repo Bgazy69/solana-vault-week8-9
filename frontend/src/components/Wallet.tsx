@@ -1,3 +1,4 @@
+import { NETWORK } from '../solana'
 import { useState } from 'react'
 import { PublicKey } from '@solana/web3.js'
 
@@ -31,7 +32,7 @@ export default function Wallet({
   return (
     <section>
       <h2>Demo Wallet</h2>
-      <p>Devnet · Public address selection</p>
+      <p>{NETWORK} · Public address selection</p>
       <p>No signing or transactions</p>
 
       {address ? (
@@ -53,7 +54,7 @@ export default function Wallet({
               setCustomAddress(e.target.value)
               setError('')
             }}
-            placeholder="Enter Devnet public address"
+            placeholder={`Enter ${NETWORK} public address`}
           />
 
           <button
