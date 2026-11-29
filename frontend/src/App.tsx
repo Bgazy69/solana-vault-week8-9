@@ -1,3 +1,4 @@
+import TransactionStatus from './components/TransactionStatus'
 import { NETWORK } from './solana'
 import { PublicKey } from '@solana/web3.js'
 import { useState, useRef } from 'react'
@@ -158,6 +159,7 @@ function App() {
         adminAddress={vault?.admin ?? ''}
       />
       <AdminPanel vault={vault} walletAddress={walletAddress} />
+      <TransactionStatus />
     </main>
   )
 }
