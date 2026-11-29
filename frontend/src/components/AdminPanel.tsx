@@ -82,8 +82,15 @@ export default function AdminPanel({
       return
     }
 
+    const demoResults: Record<string, string> = {
+      'Swap': 'Demo: Token A to Token B conversion preview.',
+      'Open Position': 'Demo: Liquidity position opening preview.',
+      'Close Position': 'Demo: Liquidity position closing preview.',
+      'Collect Fees': 'Demo: Position fee collection preview.',
+    }
+
     setStatus(
-      `${action}: educational preview only (execution not implemented). No transaction submitted.`
+      `${demoResults[action] ?? 'Unknown action'} Local demo only. No transaction submitted.`
     )
   }
 
