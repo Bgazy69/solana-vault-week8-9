@@ -1,0 +1,17 @@
+{
+  "network": "devnet",
+  "checkedAt": "2026-11-30T08:25:58.826Z",
+  "poolId": "69hxXoRzyCtNb36DfXwC8RvdUABR4freaX4x7Da8AK2F",
+  "tokenA": "UtVqq5DZpoGX9USfdR6gFLvTKN5mCbssGH2VRfVDY97",
+  "tokenB": "ptNKTKbfbqVY5JMVThP5BKN4piH5Q6UF1TqBAdbCsSe",
+  "poolDataSize": 1544,
+  "checks": {
+    "poolExists": true,
+    "poolOwnerValid": true,
+    "poolNotExecutable": true,
+    "tokenAValid": true,
+    "tokenBValid": true
+  },
+  "success": true,
+  "mode": "read-only"
+}\n

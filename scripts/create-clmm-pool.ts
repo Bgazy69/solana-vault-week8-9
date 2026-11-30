@@ -41,7 +41,96 @@ function loadWallet(): Keypair {
   return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(keyPath, "utf-8"))));
 }
 
+
+async function verifyPool() {
+  if (!fs.existsSync(OUT_FILE)) {
+    throw new Error("Pool configuration file not found");
+  }
+
+  const config = JSON.parse(
+    fs.readFileSync(OUT_FILE, "utf-8")
+  );
+
+  if (config.cluster !== "devnet") {
+    throw new Error("Only Devnet configuration is supported");
+  }
+
+  const connection = new Connection(
+    "https://api.devnet.solana.com",
+    "confirmed"
+  );
+
+  const tokenA = new PublicKey(config.tokenA);
+  const tokenB = new PublicKey(config.tokenB);
+  const poolId = new PublicKey(config.poolId);
+  const programId = DEVNET_PROGRAM_ID.CLMM_PROGRAM_ID;
+
+  if (tokenA.equals(tokenB)) {
+    throw new Error("Token addresses must be different");
+  }
+
+  if (config.clmmProgram !== programId.toBase58()) {
+    throw new Error("Invalid CLMM program");
+  }
+
+  const [pool, mintA, mintB] = await Promise.all([
+    connection.getAccountInfo(poolId),
+    connection.getParsedAccountInfo(tokenA),
+    connection.getParsedAccountInfo(tokenB),
+  ]);
+
+  function checkMint(account: any) {
+    return Boolean(
+      account.value &&
+      account.value.owner.equals(TOKEN_PROGRAM_ID) &&
+      account.value.data.parsed?.type === "mint" &&
+      account.value.data.parsed?.info?.decimals === DECIMALS
+    );
+  }
+
+  const checks = {
+    poolExists: pool !== null,
+    poolOwnerValid: pool?.owner.equals(programId) ?? false,
+    poolNotExecutable: pool !== null && !pool.executable,
+    tokenAValid: checkMint(mintA),
+    tokenBValid: checkMint(mintB),
+  };
+
+  const report = {
+    network: "devnet",
+    checkedAt: new Date().toISOString(),
+    poolId: poolId.toBase58(),
+    tokenA: tokenA.toBase58(),
+    tokenB: tokenB.toBase58(),
+    poolDataSize: pool?.data.length ?? 0,
+    checks,
+    success: Object.values(checks).every(Boolean),
+    mode: "read-only",
+  };
+
+  console.table(checks);
+  console.log(JSON.stringify(report, null, 2));
+
+  fs.writeFileSync(
+    path.join(__dirname, "..", "pool-verification.json"),
+    JSON.stringify(report, null, 2) + "\\n"
+  );
+
+  if (!report.success) {
+    throw new Error("Pool verification failed");
+  }
+
+  console.log("Pool verification passed");
+}
+
 async function main() {
+  if (process.argv.includes("--verify")) {
+    await verifyPool();
+    return;
+  }
+  console.log("Use --verify for read-only educational verification");
+  return;
+
   const owner = loadWallet();
   const connection = new Connection(RPC_URL, "confirmed");
   console.log("Кошелёк:", owner.publicKey.toBase58());
