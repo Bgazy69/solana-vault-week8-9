@@ -730,21 +730,6 @@ UtVqq5DZpoGX9USfdR6gFLvTKN5mCbssGH2VRfVDY97
 - Pool Program Owner Validation — Passed.
 - Production Build — Passed.
 
-### 10. Жобаның қазіргі шектеулері
-
-- Frontend оқу және демонстрация режимінде жұмыс істейді.
-- Phantom / Solflare интеграциясы жасалмаған.
-- Deposit және Pause операциялары Devnet симуляциясын қолданады.
-- Withdraw үшін жергілікті есептеу тесті сәтті өтті.
-- Withdraw Devnet симуляциясы әлі тексерілмеген.
-- Swap, Open Position, Close Position және Collect Fees UI батырмалары preview режимінде.
-- UI арқылы транзакцияларға қол қойылмайды.
-- Swap CPI симуляциясы сәтті, бірақ транзакция жіберілмеген.
-- npm audit анықтаған 7 қауіпсіздік мәселесі шешілмеген (5 moderate, 2 high).
-- Жоба production немесе mainnet қолдануға арналмаған.
-
-Жоба тек оқу мақсатында және тестілік токендермен қолданылады.
-
 ### Қорытынды
 
 Week 14 аясында Smart Contract тесттері кеңейтілді,
@@ -787,16 +772,6 @@ Run the frontend:
 
 A running local validator and initialized test vault are required.
 
-### Limitations
-
-- Frontend uses unsigned transaction simulations.
-- Admin mock operations use local React state.
-- Phantom/Solflare integration is not implemented.
-- Actual Raydium frontend integration is not implemented.
-- Standalone Devnet Withdraw simulation remains unverified.
-- No real funds are used.
-
-
 ### Additional Week 14 Frontend Features
 
 - Transaction status verification via Devnet RPC.
@@ -806,10 +781,28 @@ A running local validator and initialized test vault are required.
 - Phantom and Solflare browser provider detection.
 - Successful frontend production build.
 
-### Remaining Limitations
 
-- Full Phantom/Solflare wallet connection is not implemented.
-- Deposit and Withdraw use transaction simulations.
-- Raydium admin buttons use a local mock model.
-- Frontend transaction signing and submission are not implemented.
 
+## Week 14 — Final Project Results
+
+- Smart Contract — 13 successful integration tests.
+- Deposit and Withdraw — tested on Localnet.
+- Combined frontend simulation — 63,434 CU.
+- Raydium Swap CPI — successful Devnet simulation.
+- Open Position, Collect Fees and Close Position — Devnet contract tests.
+- React Dashboard — Vault and UserCard data.
+- Admin Panel — interactive demonstration.
+- Transaction Status and Solana Explorer integration.
+- Phantom and Solflare provider detection.
+- Responsive interface and successful production build.
+
+### Demonstration Scope
+
+The frontend operates in educational simulation mode.
+Wallet providers are detected, while wallet signing and
+transaction submission are outside the implemented UI scope.
+Raydium admin controls use a local demonstration model.
+Standalone Devnet Withdraw simulation remains unverified.
+Dependency audit: 5 moderate and 2 high findings.
+
+The project is intended for Localnet and Devnet testing.
