@@ -13,6 +13,14 @@ export default function Wallet({
   onConnect,
   onDisconnect,
 }: WalletProps) {
+  const providers = window as Window & {
+    phantom?: { solana?: { isPhantom?: boolean } }
+    solflare?: { isSolflare?: boolean }
+  }
+
+  const phantomDetected = Boolean(providers.phantom?.solana?.isPhantom)
+  const solflareDetected = Boolean(providers.solflare?.isSolflare)
+
   const [customAddress, setCustomAddress] = useState('')
   const [error, setError] = useState('')
 
@@ -36,6 +44,8 @@ export default function Wallet({
       <h2>Demo Wallet</h2>
       <p>{NETWORK} · Public address selection</p>
       <p>No signing or transactions</p>
+      <p>Phantom: {phantomDetected ? 'Detected' : 'Not detected'}</p>
+      <p>Solflare: {solflareDetected ? 'Detected' : 'Not detected'}</p>
 
       {address ? (
         <div>
