@@ -74,7 +74,7 @@ function App() {
         <p>Solana {NETWORK} · Test Environment</p>
       </header>
 
-      <Wallet
+      <Wallet adminAddress={vault?.admin ?? ""}
         address={walletAddress}
         onConnect={(address) => {
           userRequestId.current += 1

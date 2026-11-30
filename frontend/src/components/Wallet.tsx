@@ -4,12 +4,14 @@ import { PublicKey } from '@solana/web3.js'
 
 type WalletProps = {
   address: string
+  adminAddress: string
   onConnect: (address: string) => void
   onDisconnect: () => void
 }
 
 export default function Wallet({
   address,
+  adminAddress,
   onConnect,
   onDisconnect,
 }: WalletProps) {
@@ -23,11 +25,6 @@ export default function Wallet({
 
   const [customAddress, setCustomAddress] = useState('')
   const [error, setError] = useState('')
-
-  const demoAddress =
-    NETWORK === 'localnet'
-      ? '6aAMo2PeQXSLeGi9BxFWa2n8tqEfebpGa5ddTi7Qt8UQ'
-      : 'H3AQzSS9TFv729ayZufwCy2cHEq8N2baKgayZftR2uH1'
 
   function selectAddress(value: string) {
     try {
@@ -56,7 +53,7 @@ export default function Wallet({
         </div>
       ) : (
         <div>
-          <button onClick={() => selectAddress(demoAddress)}>
+          <button disabled={!adminAddress} onClick={() => selectAddress(adminAddress)}>
             Select Demo Admin
           </button>
 
