@@ -26,7 +26,7 @@ export default function Wallet({
 
   const demoAddress =
     NETWORK === 'localnet'
-      ? '4xxRHAC39XAxxJP1C1YwckYBjtHzEzwvjdEnu6yY2ECb'
+      ? '6aAMo2PeQXSLeGi9BxFWa2n8tqEfebpGa5ddTi7Qt8UQ'
       : 'H3AQzSS9TFv729ayZufwCy2cHEq8N2baKgayZftR2uH1'
 
   function selectAddress(value: string) {

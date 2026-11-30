@@ -28,3 +28,5 @@ devnet-wallet.json
 /frontend/.env.localnet
 /scripts/last-position.json
 /scripts/open-position.backup.ts
+
+/frontend/public/localnet-test-results.json

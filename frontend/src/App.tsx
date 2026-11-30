@@ -1,3 +1,4 @@
+import LocalTestResults from './components/LocalTestResults'
 import PositionStatus from './components/PositionStatus'
 import TransactionStatus from './components/TransactionStatus'
 import { NETWORK } from './solana'
@@ -162,6 +163,7 @@ function App() {
       <AdminPanel vault={vault} walletAddress={walletAddress} />
       <TransactionStatus />
       <PositionStatus />
+      <LocalTestResults />
     </main>
   )
 }
