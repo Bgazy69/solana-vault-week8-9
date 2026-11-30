@@ -31,6 +31,9 @@ pub mod simple_vault {
         card.vault = ctx.accounts.vault_state.key();
         card.owner = ctx.accounts.user.key();
         card.bump = ctx.bumps.user_card;
+        card.username = String::from("New user");
+        card.created_at = Clock::get()?.unix_timestamp;
+        card.updated_at = card.created_at;
 
         msg!("User card created for: {}", card.owner);
         Ok(())
@@ -41,11 +44,22 @@ pub mod simple_vault {
     /// Формула:
     ///   Первый депозит:       shares = amount  (1:1)
     ///   Последующие депозиты: shares = amount * total_shares / total_tokens
-    pub fn deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {
+    pub fn update_profile(ctx: Context<UpdateProfile>, username: String) -> Result<()> {
         require!(
-            !ctx.accounts.vault_state.paused,
-            VaultError::VaultPaused
+            !username.trim().is_empty() && username.len() <= 32,
+            VaultError::InvalidUsername
         );
+
+        let card = &mut ctx.accounts.user_card;
+        card.username = username.trim().to_string();
+        card.updated_at = Clock::get()?.unix_timestamp;
+
+        msg!("User profile updated: {}", card.username);
+        Ok(())
+    }
+
+    pub fn deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {
+        require!(!ctx.accounts.vault_state.paused, VaultError::VaultPaused);
         require!(amount > 0, VaultError::ZeroAmount);
         // Минимальный депозит — 1 токен (6 decimals)
         require!(amount >= 1_000_000, VaultError::DepositTooSmall);
@@ -54,9 +68,7 @@ pub mod simple_vault {
         // Депозиттен 1% комиссия есептеу
         let fee = amount / 100;
 
-        let net_amount = amount
-            .checked_sub(fee)
-            .ok_or(VaultError::MathOverflow)?;
+        let net_amount = amount.checked_sub(fee).ok_or(VaultError::MathOverflow)?;
 
         // Сколько shares получит пользователь
         let shares = if vault.total_shares == 0 || vault.total_tokens == 0 {
@@ -122,22 +134,35 @@ pub mod simple_vault {
 
         // 3. Обновляем vault и карточку пользователя
         let vault = &mut ctx.accounts.vault_state;
-        vault.total_tokens = vault.total_tokens
+        vault.total_tokens = vault
+            .total_tokens
             .checked_add(net_amount)
             .ok_or(VaultError::MathOverflow)?;
-        vault.total_shares = vault.total_shares.checked_add(shares).ok_or(VaultError::MathOverflow)?;
+        vault.total_shares = vault
+            .total_shares
+            .checked_add(shares)
+            .ok_or(VaultError::MathOverflow)?;
 
         let card = &mut ctx.accounts.user_card;
-        card.deposited = card.deposited.checked_add(amount).ok_or(VaultError::MathOverflow)?;
-        card.shares = card.shares.checked_add(shares).ok_or(VaultError::MathOverflow)?;
+        card.deposited = card
+            .deposited
+            .checked_add(amount)
+            .ok_or(VaultError::MathOverflow)?;
+        card.shares = card
+            .shares
+            .checked_add(shares)
+            .ok_or(VaultError::MathOverflow)?;
 
         msg!(
             "Deposit: {} tokens -> {} shares (total_tokens={}, total_shares={})",
-            amount, shares, vault.total_tokens, vault.total_shares
+            amount,
+            shares,
+            vault.total_tokens,
+            vault.total_shares
         );
         Ok(())
     }
-        /// Admin Vault-ты тоқтатады немесе қайта қосады
+    /// Admin Vault-ты тоқтатады немесе қайта қосады
     pub fn set_pause(ctx: Context<SetPause>, paused: bool) -> Result<()> {
         ctx.accounts.vault_state.paused = paused;
 
@@ -217,6 +242,26 @@ pub struct CreateUserCard<'info> {
     pub user: Signer<'info>,
 
     pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct UpdateProfile<'info> {
+    pub vault_state: Account<'info, VaultState>,
+
+    #[account(
+        mut,
+        has_one = owner,
+        seeds = [
+            b"user_card",
+            vault_state.key().as_ref(),
+            owner.key().as_ref()
+        ],
+        bump = user_card.bump,
+        constraint = user_card.vault == vault_state.key()
+    )]
+    pub user_card: Account<'info, UserCard>,
+
+    pub owner: Signer<'info>,
 }
 
 #[derive(Accounts)]
@@ -319,15 +364,18 @@ impl VaultState {
 #[account]
 #[derive(Default)]
 pub struct UserCard {
-    pub vault: Pubkey, // 32 — к какому vault относится
-    pub owner: Pubkey, // 32 — владелец карточки
+    pub vault: Pubkey,  // 32 — к какому vault относится
+    pub owner: Pubkey,  // 32 — владелец карточки
     pub deposited: u64, // 8 — сколько токенов внёс пользователь
     pub shares: u64,    // 8 — сколько shares у пользователя
-    pub bump: u8,      // 1
+    pub bump: u8,
+    pub username: String,
+    pub created_at: i64,
+    pub updated_at: i64,
 }
 
 impl UserCard {
-    pub const LEN: usize = 8 + 32 + 32 + 8 + 8 + 1;
+    pub const LEN: usize = 8 + 32 + 32 + 8 + 8 + 1 + 4 + 32 + 8 + 8;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -336,6 +384,8 @@ impl UserCard {
 
 #[error_code]
 pub enum VaultError {
+    #[msg("Username must contain between 1 and 32 bytes")]
+    InvalidUsername,
     #[msg("Amount must be greater than zero")]
     ZeroAmount,
     #[msg("Minimum deposit is 1 token")]

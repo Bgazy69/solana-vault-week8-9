@@ -79,6 +79,9 @@ describe("simple_vault", () => {
     )[0];
 
   before(async () => {
+    if (provider.connection.rpcEndpoint !== "http://127.0.0.1:8899") {
+      throw new Error("Localnet tests only");
+    }
     await fundFromAdmin(provider, admin, userA.publicKey);
     await fundFromAdmin(provider, admin, userB.publicKey);
     await fundFromAdmin(provider, admin, userC.publicKey);
@@ -138,6 +141,94 @@ describe("simple_vault", () => {
       assert.equal(card.vault.toBase58(), vaultStatePDA.toBase58());
     }
     assert.notEqual(cardPda(userA.publicKey).toBase58(), cardPda(userB.publicKey).toBase58());
+  });
+
+
+  it("profile: default username and timestamps", async () => {
+    const card = await program.account.userCard.fetch(
+      cardPda(userA.publicKey)
+    );
+
+    assert.equal(card.username, "New user");
+    assert.isAbove(card.createdAt.toNumber(), 0);
+    assert.equal(
+      card.createdAt.toNumber(),
+      card.updatedAt.toNumber()
+    );
+  });
+
+  it("profile: owner can update username", async () => {
+    await program.methods
+      .updateProfile("Student A")
+      .accounts({
+        vaultState: vaultStatePDA,
+        userCard: cardPda(userA.publicKey),
+        owner: userA.publicKey,
+      } as any)
+      .signers([userA])
+      .rpc();
+
+    const card = await program.account.userCard.fetch(
+      cardPda(userA.publicKey)
+    );
+
+    assert.equal(card.username, "Student A");
+    assert.isAtLeast(
+      card.updatedAt.toNumber(),
+      card.createdAt.toNumber()
+    );
+  });
+
+  it("profile: invalid usernames are rejected", async () => {
+    for (const username of ["", "   ", "a".repeat(33)]) {
+      let failed = false;
+
+      try {
+        await program.methods
+          .updateProfile(username)
+          .accounts({
+            vaultState: vaultStatePDA,
+            userCard: cardPda(userA.publicKey),
+            owner: userA.publicKey,
+          } as any)
+          .signers([userA])
+          .rpc();
+      } catch (error: any) {
+        assert.equal(
+          error.error?.errorCode?.code,
+          "InvalidUsername"
+        );
+        failed = true;
+      }
+
+      assert.isTrue(failed);
+    }
+  });
+
+  it("profile: another user cannot modify the card", async () => {
+    let failed = false;
+
+    try {
+      await program.methods
+        .updateProfile("Unauthorized")
+        .accounts({
+          vaultState: vaultStatePDA,
+          userCard: cardPda(userA.publicKey),
+          owner: userB.publicKey,
+        } as any)
+        .signers([userB])
+        .rpc();
+    } catch {
+      failed = true;
+    }
+
+    assert.isTrue(failed);
+
+    const card = await program.account.userCard.fetch(
+      cardPda(userA.publicKey)
+    );
+
+    assert.equal(card.username, "Student A");
   });
 
   it("create_user_card: вторая карточка для того же пользователя — ошибка", async () => {
