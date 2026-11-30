@@ -796,3 +796,20 @@ A running local validator and initialized test vault are required.
 - Standalone Devnet Withdraw simulation remains unverified.
 - No real funds are used.
 
+
+### Additional Week 14 Frontend Features
+
+- Transaction status verification via Devnet RPC.
+- Solana Explorer transaction links.
+- Raydium position account verification.
+- Raydium position transaction status: finalized.
+- Phantom and Solflare browser provider detection.
+- Successful frontend production build.
+
+### Remaining Limitations
+
+- Full Phantom/Solflare wallet connection is not implemented.
+- Deposit and Withdraw use transaction simulations.
+- Raydium admin buttons use a local mock model.
+- Frontend transaction signing and submission are not implemented.
+
