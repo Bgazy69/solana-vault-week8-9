@@ -22,3 +22,9 @@ devnet-wallet.json
 .DS_Store
 .vscode/
 .idea/
+
+# Local configuration and temporary files
+/README.backup.md
+/frontend/.env.localnet
+/scripts/last-position.json
+/scripts/open-position.backup.ts
